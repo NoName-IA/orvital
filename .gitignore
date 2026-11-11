@@ -1,0 +1,26 @@
+# Rust
+target/
+**/*.rs.bk
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+
+# Docs
+docs/_build/
+
+# Node
+node_modules/
+
+# Datos y artefactos grandes (se descargan con scripts, no se versionan)
+data/
+*.parquet
+*.onnx
+
+# Editores / SO
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

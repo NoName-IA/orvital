@@ -1,0 +1,13 @@
+# Conjunto de evaluación del detector (MIT-BIH Arrhythmia Database).
+# Mezcla de ritmo sinusal limpio (100, 101, 103, 106, 119), registros ruidosos
+# (105), ectopia ventricular frecuente (200, 208, 233) y fibrilación auricular (210).
+100
+101
+103
+105
+106
+119
+200
+208
+210
+233

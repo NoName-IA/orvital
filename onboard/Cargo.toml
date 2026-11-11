@@ -1,0 +1,34 @@
+[workspace]
+resolver = "3"
+members = ["orv-core", "orv-dsp", "orv-detect", "orv-replay", "orv-ohn"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+license = "UNLICENSED"
+repository = "https://github.com/NoName-IA/orvital"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+
+[workspace.lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+indexing_slicing = "deny"
+float_cmp = "deny"
+
+[profile.release]
+overflow-checks = true
+lto = "thin"
+codegen-units = 1
+
+[workspace.dependencies]
+orv-core = { path = "orv-core" }
+orv-dsp = { path = "orv-dsp" }
+orv-detect = { path = "orv-detect" }
+orv-replay = { path = "orv-replay" }
+libm = "0.2"

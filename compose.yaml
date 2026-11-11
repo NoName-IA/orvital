@@ -1,0 +1,44 @@
+# ORVITAL — orquestación local. Usar a través del lanzador ./orv
+name: orvital
+
+services:
+  # Descarga los registros de PhysioNet a ./data
+  data:
+    image: curlimages/curl:8.11.1
+    user: "0:0"
+    entrypoint: ["/bin/sh", "/work/scripts/fetch-mitdb.sh"]
+    environment:
+      ORV_DATA: /work/data
+    volumes:
+      - ./:/work
+    profiles: ["tools"]
+
+  # Nodo de salud a bordo
+  ohn:
+    build:
+      context: .
+      dockerfile: docker/ohn.Dockerfile
+    image: orvital/ohn:dev
+    volumes:
+      - ./data:/data:ro
+    # Recursos acotados, como una computadora de vuelo.
+    cpus: 1.0
+    mem_limit: 256m
+    profiles: ["mission"]
+
+  # Entorno de desarrollo (pruebas, clippy, documentación)
+  dev:
+    build:
+      context: .
+      dockerfile: docker/dev.Dockerfile
+    image: orvital/dev:dev
+    working_dir: /work
+    volumes:
+      - ./:/work
+      - cargo-registry:/usr/local/cargo/registry
+      - target:/work/onboard/target
+    profiles: ["tools"]
+
+volumes:
+  cargo-registry:
+  target:

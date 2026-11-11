@@ -1,0 +1,14 @@
+[package]
+name = "orv-dsp"
+description = "Procesamiento de señal de ORVITAL (no_std, sin memoria dinámica): filtros y detector de QRS."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+libm.workspace = true
+
+[lints]
+workspace = true

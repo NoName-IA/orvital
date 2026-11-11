@@ -1,0 +1,4 @@
+sphinx==8.2.3
+sphinx-needs==5.1.0
+myst-parser==4.0.1
+furo==2025.7.19

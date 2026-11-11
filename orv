@@ -1,0 +1,65 @@
+#!/bin/sh
+# Lanzador de ORVITAL. Ver README.md.
+set -eu
+cd "$(dirname "$0")"
+
+usage() {
+  cat <<'TXT'
+Uso: ./orv <comando> [argumentos]
+
+  data                    Descarga los registros ECG de PhysioNet a ./data
+  build                   Construye las imágenes Docker
+  replay <registro> [...] Reproduce un registro por el nodo de salud (p. ej. 100 --eval)
+  mission [registro]      Misión de demostración en tiempo real (por defecto 208)
+  eval                    Prueba de aceptación del detector en todo el conjunto
+  test                    fmt + clippy + pruebas unitarias
+  docs                    Genera la documentación (docs/_build/html)
+
+Sin Docker disponible, replay/eval/test usan cargo localmente si existe.
+TXT
+}
+
+has_docker() { command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1; }
+
+native_bin() {
+  (cd onboard && cargo build --release -q -p orv-ohn)
+  for b in onboard/target/release/orv-ohn onboard/target/release/orv-ohn.exe; do
+    [ -x "$b" ] && { echo "$b"; return; }
+  done
+  echo "no se encontró el binario compilado" >&2; exit 1
+}
+
+ensure_data() { [ -s "data/mitdb/$1.dat" ] || "$0" data; }
+
+cmd="${1:-help}"; [ "$#" -gt 0 ] && shift
+case "$cmd" in
+  data)
+    if has_docker; then docker compose run --rm data "$@"; else sh scripts/fetch-mitdb.sh "$@"; fi ;;
+  build)
+    docker compose --profile mission --profile tools build ;;
+  replay|mission)
+    rec="${1:-208}"; [ "$#" -gt 0 ] && shift
+    [ "$cmd" = mission ] && set -- --realtime --status 10 "$@"
+    ensure_data "$rec"
+    if has_docker; then
+      docker compose run --rm ohn replay "/data/mitdb/$rec" "$@"
+    else
+      "$(native_bin)" replay "data/mitdb/$rec" "$@"
+    fi ;;
+  eval)
+    sh scripts/fetch-mitdb.sh >/dev/null
+    if has_docker; then
+      docker compose run --rm --entrypoint sh -e ORV_OHN=/usr/local/bin/orv-ohn -e ORV_DATA=/data \
+        -v "$PWD/scripts:/scripts:ro" ohn /scripts/evaluate.sh
+    else
+      ORV_OHN="$(native_bin)" sh scripts/evaluate.sh
+    fi ;;
+  test)
+    t='cd onboard && cargo fmt --all --check && cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace'
+    if has_docker; then docker compose run --rm dev sh -c "$t"; else sh -c "$t"; fi ;;
+  docs)
+    t='sphinx-build -W --keep-going -b html docs docs/_build/html'
+    if has_docker; then docker compose run --rm dev sh -c "$t"; else sh -c "$t"; fi ;;
+  help|-h|--help) usage ;;
+  *) echo "comando desconocido: $cmd" >&2; usage; exit 2 ;;
+esac

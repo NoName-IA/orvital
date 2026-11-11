@@ -1,0 +1,21 @@
+[package]
+name = "orv-ohn"
+description = "Nodo de salud a bordo de ORVITAL."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[[bin]]
+name = "orv-ohn"
+path = "src/main.rs"
+
+[dependencies]
+orv-core.workspace = true
+orv-dsp.workspace = true
+orv-detect.workspace = true
+orv-replay.workspace = true
+
+[lints]
+workspace = true
